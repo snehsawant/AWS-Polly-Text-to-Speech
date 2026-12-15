@@ -1,78 +1,193 @@
-# Polly Text-to-Speech Studio
+# 🎙️ AWS Polly AI Voice Studio
 
-A small Streamlit application that converts typed text into spoken audio with **Amazon Polly** using Python and Boto3. Users can choose a voice, engine, and output format, listen to the result, and download the generated audio.
+A cloud-based Text-to-Speech application that converts written text into natural-sounding speech using **Amazon Polly** and AWS serverless services.
 
-## Features
+🌐 **Live Demo:** [Launch Polly AI Voice Studio](http://polly-text-to-speech-sneh-2026-bucket.s3-website-us-east-1.amazonaws.com)
 
-- Text-to-speech using Amazon Polly `SynthesizeSpeech`
-- Voice and engine selection
-- MP3, OGG Vorbis, and PCM output selection
-- In-browser audio playback and download
-- AWS credentials loaded through the standard AWS credential chain (no keys stored in source code)
+📂 **GitHub Repository:** [AWS-Polly-Text-to-Speech](https://github.com/snehsawant/AWS-Polly-Text-to-Speech)
 
-## Architecture
+---
 
-`Browser → Streamlit app → Boto3 → Amazon Polly → Audio stream → Playback/download`
+## 🚀 Project Overview
 
-## Requirements
+AWS Polly AI Voice Studio is a web-based application that allows users to enter text, select a voice and generate downloadable MP3 audio.
 
-- Python 3.10+
-- An AWS account
-- AWS CLI configured locally, or another supported AWS credential provider
-- IAM permission to call `polly:SynthesizeSpeech`
+The application uses Amazon Polly for speech synthesis, AWS Lambda for backend processing, API Gateway for API communication and Amazon S3 for static website hosting.
 
-## Setup on Windows
+## ✨ Key Features
 
-```powershell
-git clone https://github.com/YOUR-USERNAME/AWS-Polly-Text-to-Speech.git
+- Text-to-Speech conversion.
+- Multiple Amazon Polly voice options.
+- MP3 audio generation.
+- In-browser audio playback.
+- Download generated audio files.
+- Serverless backend architecture.
+- Cloud-hosted web interface.
+- AWS CloudWatch execution monitoring.
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Amazon Polly | Speech synthesis |
+| AWS Lambda | Backend processing |
+| Amazon API Gateway | REST API endpoint |
+| Amazon S3 | Static website hosting |
+| AWS IAM | Access management |
+| Amazon CloudWatch | Logs and monitoring |
+| Python | Backend development |
+| HTML, CSS, JavaScript | Frontend development |
+| Boto3 | AWS SDK for Python |
+
+## 🏗️ Architecture
+
+```text
+             USER
+               |
+               v
+       Amazon S3 Website
+               |
+               v
+       Amazon API Gateway
+               |
+               v
+          AWS Lambda
+               |
+               v
+         Amazon Polly
+               |
+               v
+       Generated MP3 Audio
+               |
+               v
+       Playback / Download
+```
+
+## ⚙️ How It Works
+
+1. The user opens the web application hosted on Amazon S3.
+2. The user enters text and selects a preferred voice.
+3. The frontend sends a POST request to API Gateway.
+4. API Gateway invokes the Lambda function.
+5. Lambda calls Amazon Polly using Boto3.
+6. Amazon Polly synthesizes the supplied text into MP3 audio.
+7. Lambda returns the audio as Base64-encoded data.
+8. JavaScript decodes the response and enables audio playback and downloading.
+
+## 📂 Project Structure
+
+```text
+AWS-Polly-Text-to-Speech/
+│
+├── index.html
+├── app.py
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── .env.example
+│
+├── documentation/
+│   └── Polly_Practical.md
+│
+└── examples/
+    └── sample_text.txt
+```
+
+## 💻 Run Locally
+
+Clone the repository:
+
+```bash
+git clone https://github.com/snehsawant/AWS-Polly-Text-to-Speech.git
+```
+
+Navigate to the project directory:
+
+```bash
 cd AWS-Polly-Text-to-Speech
+```
 
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
+Create a virtual environment:
 
+```bash
+python -m venv venv
+```
+
+Activate it on Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
-aws configure
+```
+
+Configure AWS credentials securely using an appropriate IAM identity, then run the Streamlit application:
+
+```bash
 streamlit run app.py
 ```
 
-If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal and activate again.
+**Note:** Local execution requires valid AWS permissions for Amazon Polly. The deployed web application uses its Lambda execution role instead of local AWS credentials.
 
-For AWS CLI setup, use an IAM identity with only the permissions required for this app. Do not use root-account access keys. Never commit `.aws/credentials`, `.env`, or access keys.
+## ☁️ AWS Deployment
 
-## IAM policy
+The application was deployed using the AWS Management Console.
 
-For this app's basic speech synthesis operation, attach a least-privilege policy like the following to the IAM role/user used by your local AWS profile. Replace `REGION` and `ACCOUNT_ID` if you scope the resource further; Polly resource-level support varies by action, so `Resource: "*"` is used for this action.
+1. Create an IAM role with required Lambda and Polly permissions.
+2. Create and configure an AWS Lambda function.
+3. Integrate Lambda with an HTTP API in API Gateway.
+4. Configure the POST `/synthesize` route.
+5. Configure CORS for the S3 website origin.
+6. Enable static website hosting on an S3 bucket.
+7. Upload `index.html` and configure website access.
+8. Monitor Lambda executions using CloudWatch.
 
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "SynthesizeSpeech",
-      "Effect": "Allow",
-      "Action": "polly:SynthesizeSpeech",
-      "Resource": "*"
-    }
-  ]
-}
-```
+**AWS Region:** US East (N. Virginia) – `us-east-1`
 
-If you later add voice discovery, also allow `polly:DescribeVoices`.
+## 🔐 Security Considerations
 
-## Practical documentation
+- Never commit AWS access keys or secret credentials.
+- Use IAM roles for Lambda permissions.
+- Restrict S3 public access to required website assets only.
+- Configure API Gateway CORS for trusted origins.
+- Consider API authentication, throttling and usage limits before production use.
+- Monitor usage and AWS billing to avoid unexpected costs.
 
-See [`documentation/Polly_Practical.md`](documentation/Polly_Practical.md).
+## 🎯 Learning Outcomes
 
-## Example input
+Through this project, I gained practical experience in:
 
-See [`examples/sample_text.txt`](examples/sample_text.txt).
+- Building serverless cloud applications.
+- Integrating AWS services.
+- Deploying Python-based Lambda functions.
+- Configuring API Gateway and CORS.
+- Hosting static websites using Amazon S3.
+- Implementing cloud-based speech synthesis.
+- Monitoring serverless applications using CloudWatch.
 
-## Cost and cleanup
+## 🔮 Future Enhancements
 
-Amazon Polly usage may incur charges based on the voice/engine and number of characters synthesized. Check current AWS pricing and your account's Free Tier eligibility before testing. This app creates no persistent AWS resources. Stop Streamlit with `Ctrl+C` when finished.
+- Add more language and voice options.
+- Add speech speed and pitch controls using SSML.
+- Implement user authentication.
+- Add speech history and saved audio.
+- Introduce request limits and improved error handling.
+- Add CloudFront and HTTPS hosting.
 
-## References
+## 👨‍💻 Author
 
-- [Amazon Polly getting started](https://docs.aws.amazon.com/polly/latest/dg/getting-started.html)
-- [Synthesize speech example](https://docs.aws.amazon.com/polly/latest/dg/synthesize-example.html)
-- [Boto3 Polly reference](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/polly.html)
+**Sneh Sawant**
+
+AI & Data Science Engineering Student | Cloud Computing | Python | AWS | AI/ML
+
+GitHub: [@snehsawant](https://github.com/snehsawant)
+
+---
+
+⭐ If you find this project useful, consider giving the repository a star!
+
+**Built with Amazon Web Services and Python.**
