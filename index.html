@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polly AI Voice Studio</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: #f4f5ff;
+    background: linear-gradient(135deg, #10152d, #20204b, #111827);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+}
+.container {
+    width: 100%;
+    max-width: 650px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+}
+h1 { margin-bottom: 8px; }
+.subtitle { color: #b9bfdc; margin-bottom: 28px; }
+label { display: block; margin: 18px 0 9px; font-weight: bold; }
+textarea, select {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #555d83;
+    background: #171d39;
+    color: white;
+    font-size: 15px;
+}
+textarea { min-height: 150px; resize: vertical; }
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 22px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #6366f1, #a855f7);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: wait; }
+#status { margin-top: 18px; color: #c4b5fd; }
+audio { width: 100%; margin-top: 20px; }
+.download {
+    display: block;
+    margin-top: 15px;
+    color: #c4b5fd;
+    text-align: center;
+}
+.footer { color: #9299ba; font-size: 12px; text-align: center; margin-top: 25px; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>🎙️ Polly AI Voice Studio</h1>
+    <p class="subtitle">Transform your text into natural-sounding speech using Amazon Polly.</p>
+
+    <label for="text">Enter your text</label>
+    <textarea id="text" placeholder="Type something you want Amazon Polly to speak..."></textarea>
+
+    <label for="voice">Choose voice</label>
+    <select id="voice">
+        <option value="Joanna">Joanna - US English</option>
+        <option value="Matthew">Matthew - US English</option>
+        <option value="Amy">Amy - British English</option>
+        <option value="Brian">Brian - British English</option>
+        <option value="Kajal">Kajal - Indian English</option>
+    </select>
+
+    <button id="generate" onclick="generateSpeech()">Generate Speech</button>
+
+    <p id="status"></p>
+    <audio id="player" controls hidden></audio>
+    <a id="download" class="download" hidden download="polly-speech.mp3">Download MP3</a>
+
+    <p class="footer">Powered by AWS Lambda · API Gateway · Amazon Polly</p>
+</div>
+
+<script>
+const API_URL = "https://qpo2qcy544.execute-api.us-east-1.amazonaws.com/synthesize";
+
+async function generateSpeech() {
+    const text = document.getElementById("text").value.trim();
+    const voice = document.getElementById("voice").value;
+    const status = document.getElementById("status");
+    const button = document.getElementById("generate");
+    const player = document.getElementById("player");
+    const download = document.getElementById("download");
+
+    if (!text) {
+        status.textContent = "Please enter some text first.";
+        return;
+    }
+
+    if (text.length > 3000) {
+        status.textContent = "Please keep your text below 3000 characters.";
+        return;
+    }
+
+    button.disabled = true;
+    status.textContent = "Generating your speech...";
+    player.hidden = true;
+    download.hidden = true;
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text, voice })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.audio) {
+            throw new Error(result.error || "Speech generation failed.");
+        }
+
+        const binary = atob(result.audio);
+        const bytes = new Uint8Array(binary.length);
+
+        for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+        }
+
+        const audioBlob = new Blob([bytes], { type: "audio/mpeg" });
+        const audioURL = URL.createObjectURL(audioBlob);
+
+        player.src = audioURL;
+        player.hidden = false;
+
+        download.href = audioURL;
+        download.hidden = false;
+
+        status.textContent = "Speech generated successfully!";
+        player.play().catch(() => {});
+    } catch (error) {
+        status.textContent = "Error: " + error.message;
+    } finally {
+        button.disabled = false;
+    }
+}
+</script>
+</body>
+</html>

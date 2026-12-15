@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.streamlit/secrets.toml
+.env
+.env.*
+.aws/
+*.mp3
+*.ogg
+*.pcm
+.DS_Store
